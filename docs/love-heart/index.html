@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#050505">
 <title>Love Heart — 20 languages</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font-family:Arial, sans-serif}
-main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
-h1{font-size:clamp(19px,4vw,30px);letter-spacing:3px;margin:0 0 7px;color:#ff7964;text-shadow:0 0 18px #f43b3b66}
-p{font-size:10px;letter-spacing:4px;color:#9c625c;margin:0 0 8px}
-canvas{display:block;width:min(100%,900px);height:min(78vh,760px)}
-footer{font-size:10px;letter-spacing:3px;color:#79443f;margin-top:3px}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font-family:Arial,sans-serif}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+h1{font-size:clamp(18px,4vw,28px);letter-spacing:3px;margin:0 0 5px;color:#ff7964;text-shadow:0 0 18px #f43b3b66}
+p{font-size:10px;letter-spacing:4px;color:#9c625c;margin:0 0 4px}
+canvas{display:block;width:min(100%,900px);height:min(82vh,780px)}
+footer{font-size:10px;letter-spacing:3px;color:#79443f;margin-top:2px}
 </style>
 </head>
 <body><main>
@@ -22,42 +22,55 @@ footer{font-size:10px;letter-spacing:3px;color:#79443f;margin-top:3px}
 <script>
 const phrases=["I love you","Seni seviyorum","Te amo","Je t’aime","Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю","사랑해","愛してる","我爱你","मैं तुमसे प्यार करता हूँ","Σ’ αγαπώ","Ik hou van jou","Jag älskar dig","Kocham cię","รักเธอ","Anh yêu em","Aku cinta kamu","Я тебе кохаю"];
 const canvas=document.getElementById("heart"),ctx=canvas.getContext("2d");
-let cells=[],w=0,h=0,frame=0;
+let rows=[],w=0,h=0,frame=0;
 function heart(t){return{x:16*Math.sin(t)**3,y:13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)}}
-function inside(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if(((a.y>y)!=(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))c=!c}return c}
+function makePolygon(cx,cy,s){
+ return Array.from({length:900},(_,i)=>{const p=heart(i*Math.PI*2/900);return{x:cx+p.x*s,y:cy-p.y*s}});
+}
+function intersections(y,poly){
+ const xs=[];
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const a=poly[j],b=poly[i];
+  if((a.y<=y&&b.y>y)||(b.y<=y&&a.y>y))xs.push(a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y));
+ }
+ xs.sort((a,b)=>a-b);
+ return xs.length>=2?[xs[0],xs[xs.length-1]]:null;
+}
 function setup(){
  const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();w=r.width;h=r.height;
  canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
- const scale=Math.min(w/36,h/31),cx=w/2,cy=h/2+scale*1.4;
- const poly=Array.from({length:600},(_,i)=>{let p=heart(i*Math.PI*2/600);return{x:cx+p.x*scale,y:cy-p.y*scale}});
- cells=[];
- const font=Math.max(9,Math.min(14,w/34)),rowGap=Math.max(19,font*1.75),colGap=Math.max(76,Math.min(112,w/4.4));
+ const scale=Math.min(w/36,h/34),cx=w/2,cy=h/2+scale*1.1,poly=makePolygon(cx,cy,scale);
+ rows=[];
+ const font=Math.max(9,Math.min(15,w/42)),gapY=Math.max(17,font*1.65);
  let row=0;
- for(let y=cy-15*scale;y<=cy+18*scale;y+=rowGap){
-  let col=0;
-  for(let x=colGap/2;x<w;x+=colGap){
-   const phrase=phrases[(row*3+col*5)%phrases.length];
-   ctx.font="bold "+font+"px Arial";
-   const width=Math.min(colGap-5,ctx.measureText(phrase).width);
-   if(inside(x,y,poly)&&inside(x-width*.43,y,poly)&&inside(x+width*.43,y,poly)){
-    cells.push({x,y,phrase,width,phase:Math.random()*6.28,shade:Math.random()});
-   }
-   col++;
+ for(let y=cy-15.5*scale;y<=cy+16.5*scale;y+=gapY){
+  const span=intersections(y,poly);if(!span)continue;
+  const left=span[0]+5,right=span[1]-5;
+  if(right-left<35)continue;
+  let x=left+Math.random()*8,items=[],guard=0;
+  while(x<right-18&&guard++<60){
+   const phrase=phrases[Math.floor(Math.random()*phrases.length)];
+   const size=font*(.88+Math.random()*.2);
+   ctx.font="bold "+size+"px Arial";
+   const width=ctx.measureText(phrase).width;
+   if(x+width>right)break;
+   items.push({x:x+width/2,phrase,size,width,phase:Math.random()*6.28,shade:Math.random()});
+   x+=width+Math.max(5,font*.45)+Math.random()*4;
   }
+  rows.push({y,items,row});
   row++;
  }
 }
 function draw(){
  ctx.clearRect(0,0,w,h);frame++;
- cells.forEach(p=>{
-  const pulse=.94+.06*Math.sin(frame*.035+p.phase);
-  const alpha=.86+.14*Math.sin(frame*.022+p.phase);
-  ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor="#ff503c";ctx.shadowBlur=7*pulse;
+ rows.forEach(row=>row.items.forEach(p=>{
+  const pulse=.96+.04*Math.sin(frame*.025+p.phase);
+  ctx.save();ctx.globalAlpha=.88+.12*Math.sin(frame*.018+p.phase);
+  ctx.shadowColor="#ff503c";ctx.shadowBlur=6*pulse;
   ctx.fillStyle=p.shade>.68?"#ff9a70":p.shade>.34?"#ff7259":"#f45a4d";
-  ctx.font="bold "+(Math.max(9,Math.min(14,w/34))*pulse)+"px Arial";
-  ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(p.phrase,p.x,p.y,p.width);ctx.restore();
- });
+  ctx.font="bold "+(p.size*pulse)+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(p.phrase,p.x,row.y);ctx.restore();
+ }));
  requestAnimationFrame(draw);
 }
 new ResizeObserver(setup).observe(canvas);setup();draw();
