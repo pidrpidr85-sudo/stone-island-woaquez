@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505">
+<title>Love Heart — 20 languages</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font-family:Arial, sans-serif}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+h1{font-size:clamp(19px,4vw,30px);letter-spacing:3px;margin:0 0 7px;color:#ff7964;text-shadow:0 0 18px #f43b3b66}
+p{font-size:10px;letter-spacing:4px;color:#9c625c;margin:0 0 8px}
+canvas{display:block;width:min(100%,900px);height:min(78vh,760px)}
+footer{font-size:10px;letter-spacing:3px;color:#79443f;margin-top:3px}
+</style>
+</head>
+<body><main>
+<h1>Я ТЕБЯ ЛЮБЛЮ</h1><p>ONE HEART · 20 LANGUAGES</p>
+<canvas id="heart"></canvas>
+<footer>❤️ MADE WITH LOVE ❤️</footer>
+</main>
+<script>
+const phrases=["I love you","Seni seviyorum","Te amo","Je t’aime","Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю","사랑해","愛してる","我爱你","मैं तुमसे प्यार करता हूँ","Σ’ αγαπώ","Ik hou van jou","Jag älskar dig","Kocham cię","รักเธอ","Anh yêu em","Aku cinta kamu","Я тебе кохаю"];
+const canvas=document.getElementById("heart"),ctx=canvas.getContext("2d");
+let points=[],w=0,h=0,frame=0;
+function heart(t){return{x:16*Math.sin(t)**3,y:13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)}}
+function inside(x,y,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let a=poly[i],b=poly[j];if(((a.y>y)!=(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x))c=!c}return c}
+function setup(){
+ const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();w=r.width;h=r.height;
+ canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+ const scale=Math.min(w/38,h/34),cx=w/2,cy=h/2+scale*1.5;
+ const poly=Array.from({length:500},(_,i)=>{let p=heart(i*Math.PI*2/500);return{x:cx+p.x*scale,y:cy-p.y*scale}});
+ points=[];let tries=0;
+ while(points.length<170&&tries++<30000){
+  let x=30+Math.random()*(w-60),y=20+Math.random()*(h-40);
+  if(!inside(x,y,poly))continue;
+  const phrase=phrases[Math.floor(Math.random()*phrases.length)],size=Math.max(9,Math.min(15,w/58))*(Math.random()*.22+.9);
+  points.push({x,y,phrase,size,phase:Math.random()*6.28,shade:Math.random()});
+ }
+}
+function draw(){
+ ctx.clearRect(0,0,w,h);frame++;
+ points.forEach((p,i)=>{
+  const pulse=.82+.18*Math.sin(frame*.025+p.phase),alpha=.78+.22*Math.sin(frame*.018+p.phase);
+  ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor="#ff503c";ctx.shadowBlur=8*pulse;
+  ctx.fillStyle=p.shade>.7?"#ff9a70":p.shade>.35?"#ff7259":"#f45a4d";
+  ctx.font="bold "+(p.size*pulse)+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(p.phrase,p.x,p.y);ctx.restore();
+ });
+ requestAnimationFrame(draw);
+}
+new ResizeObserver(setup).observe(canvas);setup();draw();
+</script></body></html>
