@@ -1,77 +1,68 @@
 <!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050505">
-<title>Love Heart — 20 languages</title>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050505"><title>Love Heart</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#fff;font-family:Arial,sans-serif}
-main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
-h1{font-size:clamp(18px,4vw,28px);letter-spacing:3px;margin:0 0 5px;color:#ff7964;text-shadow:0 0 18px #f43b3b66}
-p{font-size:10px;letter-spacing:4px;color:#9c625c;margin:0 0 4px}
-canvas{display:block;width:min(100%,900px);height:min(82vh,780px)}
-footer{font-size:10px;letter-spacing:3px;color:#79443f;margin-top:2px}
-</style>
-</head>
-<body><main>
-<h1>Я ТЕБЯ ЛЮБЛЮ</h1><p>ONE HEART · 20 LANGUAGES</p>
-<canvas id="heart"></canvas>
-<footer>❤️ MADE WITH LOVE ❤️</footer>
-</main>
-<script>
-const phrases=["I love you","Seni seviyorum","Te amo","Je t’aime","Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю","사랑해","愛してる","我爱你","मैं तुमसे प्यार करता हूँ","Σ’ αγαπώ","Ik hou van jou","Jag älskar dig","Kocham cię","รักเธอ","Anh yêu em","Aku cinta kamu","Я тебе кохаю"];
-const canvas=document.getElementById("heart"),ctx=canvas.getContext("2d");
-let rows=[],w=0,h=0,frame=0;
-function heart(t){return{x:16*Math.sin(t)**3,y:13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)}}
-function makePolygon(cx,cy,s){
- return Array.from({length:900},(_,i)=>{const p=heart(i*Math.PI*2/900);return{x:cx+p.x*s,y:cy-p.y*s}});
-}
-function intersections(y,poly){
- const xs=[];
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+h1{margin:0;color:#ff765e;font-size:clamp(17px,4vw,27px);letter-spacing:3px;text-shadow:0 0 15px #f43b3b66}
+p{margin:4px 0 0;color:#98584f;font-size:9px;letter-spacing:3px}
+canvas{width:min(100%,900px);height:min(88vh,820px);display:block}
+</style></head><body><main>
+<h1>Я ТЕБЯ ЛЮБЛЮ</h1><p>20 LANGUAGES · ONE HEART</p><canvas id="art"></canvas>
+</main><script>
+const words=["I love you","Seni seviyorum","Te amo","Je t’aime","Ich liebe dich","Ti amo","Eu te amo","Я тебя люблю","사랑해","愛してる","我爱你","Σ’ αγαπώ","Ik hou van jou","Jag älskar dig","Kocham cię","รักเธอ","Anh yêu em","Aku cinta kamu","Я тебе кохаю","मैं तुमसे प्यार करता हूँ"];
+const canvas=document.getElementById("art"),ctx=canvas.getContext("2d");
+let lines=[],W=0,H=0,tick=0;
+function heart(t){return [16*Math.sin(t)**3,13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)]}
+function edgeAt(y,poly){
+ let xs=[];
  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
   const a=poly[j],b=poly[i];
-  if((a.y<=y&&b.y>y)||(b.y<=y&&a.y>y))xs.push(a.x+(y-a.y)*(b.x-a.x)/(b.y-a.y));
+  if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));
  }
- xs.sort((a,b)=>a-b);
- return xs.length>=2?[xs[0],xs[xs.length-1]]:null;
+ if(xs.length<2)return null;xs.sort((a,b)=>a-b);return [xs[0],xs[xs.length-1]];
 }
-function setup(){
- const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();w=r.width;h=r.height;
- canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
- const scale=Math.min(w/36,h/34),cx=w/2,cy=h/2+scale*1.1,poly=makePolygon(cx,cy,scale);
- rows=[];
- const font=Math.max(9,Math.min(15,w/42)),gapY=Math.max(17,font*1.65);
- let row=0;
- for(let y=cy-15.5*scale;y<=cy+16.5*scale;y+=gapY){
-  const span=intersections(y,poly);if(!span)continue;
-  const left=span[0]+5,right=span[1]-5;
-  if(right-left<35)continue;
-  let x=left+Math.random()*8,items=[],guard=0;
-  while(x<right-18&&guard++<60){
-   const phrase=phrases[Math.floor(Math.random()*phrases.length)];
-   const size=font*(.88+Math.random()*.2);
+function layout(){
+ const dpr=Math.min(devicePixelRatio||1,2),r=canvas.getBoundingClientRect();W=r.width;H=r.height;
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const scale=Math.min((W-24)/34,(H-24)/34),cx=W/2,cy=H/2+scale*1.0;
+ const poly=Array.from({length:1000},(_,i)=>{const p=heart(i*Math.PI*2/1000);return [cx+p[0]*scale,cy-p[1]*scale]});
+ lines=[];const fs=Math.max(8,Math.min(14,W/34)),dy=Math.max(13,fs*1.42);
+ let n=0;
+ for(let y=cy-16.5*scale;y<=cy+17*scale;y+=dy){
+  const edge=edgeAt(y,poly);if(!edge)continue;
+  const inset=Math.max(1,fs*.25),left=edge[0]+inset,right=edge[1]-inset;
+  if(right-left<fs*2)continue;
+  let x=left,items=[],guard=0;
+  while(x<right-fs&&guard++<100){
+   const phrase=words[n++%words.length],size=fs*(.9+Math.random()*.12);
    ctx.font="bold "+size+"px Arial";
    const width=ctx.measureText(phrase).width;
-   if(x+width>right)break;
-   items.push({x:x+width/2,phrase,size,width,phase:Math.random()*6.28,shade:Math.random()});
-   x+=width+Math.max(5,font*.45)+Math.random()*4;
+   if(x+width>right){
+    // Fill the remaining row with a shorter phrase so the word cloud reaches the edge.
+    let chosen=null;
+    for(let k=0;k<words.length;k++){
+     const candidate=words[(n+k)%words.length];ctx.font="bold "+size+"px Arial";
+     if(ctx.measureText(candidate).width<=right-x){chosen=candidate;n+=k+1;break}
+    }
+    if(!chosen)break;
+    const ww=ctx.measureText(chosen).width;items.push({x:x+ww/2,text:chosen,size,phase:Math.random()*6.28});x+=ww+Math.max(2,fs*.18);
+   }else{items.push({x:x+width/2,text:phrase,size,phase:Math.random()*6.28});x+=width+Math.max(2,fs*.18)}
   }
-  rows.push({y,items,row});
-  row++;
+  lines.push({y,items});
  }
 }
-function draw(){
- ctx.clearRect(0,0,w,h);frame++;
- rows.forEach(row=>row.items.forEach(p=>{
-  const pulse=.96+.04*Math.sin(frame*.025+p.phase);
-  ctx.save();ctx.globalAlpha=.88+.12*Math.sin(frame*.018+p.phase);
-  ctx.shadowColor="#ff503c";ctx.shadowBlur=6*pulse;
-  ctx.fillStyle=p.shade>.68?"#ff9a70":p.shade>.34?"#ff7259":"#f45a4d";
+function render(){
+ tick++;ctx.clearRect(0,0,W,H);
+ lines.forEach((line,ri)=>line.items.forEach((p,ci)=>{
+  const pulse=.96+.04*Math.sin(tick*.035+p.phase),alpha=.88+.12*Math.sin(tick*.02+p.phase);
+  ctx.save();ctx.globalAlpha=alpha;ctx.shadowColor="#ff563f";ctx.shadowBlur=5;
+  ctx.fillStyle=(ri+ci)%3===0?"#ff9b72":(ri+ci)%3===1?"#ff765c":"#f45a4d";
   ctx.font="bold "+(p.size*pulse)+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillText(p.phrase,p.x,row.y);ctx.restore();
+  ctx.fillText(p.text,p.x,line.y);ctx.restore();
  }));
- requestAnimationFrame(draw);
+ requestAnimationFrame(render);
 }
-new ResizeObserver(setup).observe(canvas);setup();draw();
+new ResizeObserver(layout).observe(canvas);layout();render();
 </script></body></html>
